@@ -14,7 +14,7 @@ class TestKnowledgeAPI(unittest.TestCase):
         }
 
     def tearDown(self):
-    app.dependency_overrides.clear()
+       app.dependency_overrides.clear()
     def test_add_knowledge(self):
         response = self.client.post(
             "/knowledge/add",
