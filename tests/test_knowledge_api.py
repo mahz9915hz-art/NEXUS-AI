@@ -1,6 +1,6 @@
 import unittest
 from fastapi.testclient import TestClient
-from nexus.api import app
+from nexus.api import app, get_current_user
 
 
 class TestKnowledgeAPI(unittest.TestCase):
