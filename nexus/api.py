@@ -24,12 +24,15 @@ class LogRequest(BaseModel):
 class SearchRequest(BaseModel):
     query: str
     count: int = 5
-class ChatRequest(BaseModel):
-    question: str
-    class KnowledgeRequest(BaseModel):
+
+class KnowledgeRequest(BaseModel):
     title: str
     content: str
     source: str
+
+
+class KnowledgeSearchRequest(BaseModel):
+    keyword: str
 
 
 class KnowledgeSearchRequest(BaseModel):
