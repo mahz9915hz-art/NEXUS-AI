@@ -1,10 +1,12 @@
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from nexus.llm import NexusLLM
+
 from nexus.cyber_defense import CyberDefense
 from nexus.search import NexusSearch
+from nexus.llm import NexusLLM
 from nexus.knowledge import NexusKnowledge
+
 
 app = FastAPI(
     title="NEXUS AI",
@@ -17,6 +19,7 @@ search_engine = NexusSearch()
 knowledge = NexusKnowledge()
 llm = NexusLLM()
 
+
 class LogRequest(BaseModel):
     log_text: str
 
@@ -24,6 +27,7 @@ class LogRequest(BaseModel):
 class SearchRequest(BaseModel):
     query: str
     count: int = 5
+
 
 class KnowledgeRequest(BaseModel):
     title: str
@@ -35,8 +39,9 @@ class KnowledgeSearchRequest(BaseModel):
     keyword: str
 
 
-class KnowledgeSearchRequest(BaseModel):
-    keyword: str
+class ChatRequest(BaseModel):
+    question: str
+
 
 @app.get("/")
 def home():
@@ -80,6 +85,8 @@ async def web_search(request: SearchRequest):
             status_code=502,
             detail="Search service unavailable"
         )
+
+
 @app.post("/chat")
 async def chat(request: ChatRequest):
     if not request.question.strip():
@@ -96,6 +103,7 @@ async def chat(request: ChatRequest):
             detail="AI model service unavailable"
         )
 
+
 @app.post("/knowledge/add")
 def add_knowledge(request: KnowledgeRequest):
     if not request.title.strip() or not request.content.strip():
@@ -109,6 +117,8 @@ def add_knowledge(request: KnowledgeRequest):
         request.content,
         request.source
     )
+
+
 @app.post("/knowledge/search")
 def search_knowledge(request: KnowledgeSearchRequest):
     if not request.keyword.strip():
@@ -123,4 +133,3 @@ def search_knowledge(request: KnowledgeSearchRequest):
         "count": len(results),
         "results": results
     }
-    
