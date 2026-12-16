@@ -6,6 +6,7 @@ from nexus.cyber_defense import CyberDefense
 from nexus.search import NexusSearch
 from nexus.llm import NexusLLM
 from nexus.knowledge import NexusKnowledge
+from nexus.sessions import NexusSessions
 
 
 app = FastAPI(
@@ -18,6 +19,7 @@ cyber = CyberDefense()
 search_engine = NexusSearch()
 knowledge = NexusKnowledge()
 llm = NexusLLM()
+sessions = NexusSessions()
 
 
 class LogRequest(BaseModel):
@@ -55,6 +57,14 @@ def home():
 @app.get("/health")
 def health():
     return {"status": "healthy"}
+    @app.post("/sessions")
+def create_session():
+    session_id = sessions.create()
+
+    return {
+        "session_id": session_id,
+        "status": "created"
+    }
 
 
 @app.get("/cyber/status")
