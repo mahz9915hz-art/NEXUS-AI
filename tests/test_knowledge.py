@@ -1,12 +1,18 @@
 import unittest
 from fastapi.testclient import TestClient
-from nexus.api import app
+from nexus.api import app, get_current_user
 
 
 class TestKnowledgeAPI(unittest.TestCase):
 
     def setUp(self):
         self.client = TestClient(app)
+        app.dependency_overrides[get_current_user] = lambda: {
+    "id": "test-user",
+    "username": "test-user"
+        }
+        def tearDown(self):
+    app.dependency_overrides.clear()
 
     def test_add_knowledge(self):
         response = self.client.post(
