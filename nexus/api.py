@@ -22,7 +22,8 @@ class LogRequest(BaseModel):
 class SearchRequest(BaseModel):
     query: str
     count: int = 5
-
+class ChatRequest(BaseModel):
+    question: str
 
 @app.get("/")
 def home():
@@ -65,4 +66,19 @@ async def web_search(request: SearchRequest):
         raise HTTPException(
             status_code=502,
             detail="Search service unavailable"
+        )
+@app.post("/chat")
+async def chat(request: ChatRequest):
+    if not request.question.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Question cannot be empty"
+        )
+
+    try:
+        return await llm.ask(request.question)
+    except Exception:
+        raise HTTPException(
+            status_code=502,
+            detail="AI model service unavailable"
         )
