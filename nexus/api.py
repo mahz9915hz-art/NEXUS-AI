@@ -1,7 +1,7 @@
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-
+from nexus.llm import NexusLLM
 from nexus.cyber_defense import CyberDefense
 from nexus.search import NexusSearch
 
@@ -13,7 +13,7 @@ app = FastAPI(
 
 cyber = CyberDefense()
 search_engine = NexusSearch()
-
+llm = NexusLLM()
 
 class LogRequest(BaseModel):
     log_text: str
