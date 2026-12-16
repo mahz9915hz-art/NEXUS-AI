@@ -11,7 +11,7 @@ class TestKnowledgeAPI(unittest.TestCase):
     "id": "test-user",
     "username": "test-user"
         }
-        def tearDown(self):
+    def tearDown(self):
         app.dependency_overrides.clear()
 
     def test_add_knowledge(self):
