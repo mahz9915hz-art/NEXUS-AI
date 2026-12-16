@@ -111,14 +111,22 @@ async def chat(request: ChatRequest):
             detail="Session not found"
         )
 
-    sessions.add_message(
+        sessions.add_message(
         request.session_id,
         "user",
         request.question
     )
 
+    context = sessions.get_messages(
+        request.session_id,
+        limit=11
+    )[:-1]
+
     try:
-        result = await llm.ask(request.question)
+        result = await llm.ask(
+            request.question,
+            context=context
+        )
 
         if "answer" in result:
             sessions.add_message(
