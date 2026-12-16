@@ -4,6 +4,7 @@ from pydantic import BaseModel
 from nexus.llm import NexusLLM
 from nexus.cyber_defense import CyberDefense
 from nexus.search import NexusSearch
+from nexus.knowledge import NexusKnowledge
 
 app = FastAPI(
     title="NEXUS AI",
@@ -13,6 +14,7 @@ app = FastAPI(
 
 cyber = CyberDefense()
 search_engine = NexusSearch()
+knowledge = NexusKnowledge()
 llm = NexusLLM()
 
 class LogRequest(BaseModel):
@@ -24,6 +26,14 @@ class SearchRequest(BaseModel):
     count: int = 5
 class ChatRequest(BaseModel):
     question: str
+    class KnowledgeRequest(BaseModel):
+    title: str
+    content: str
+    source: str
+
+
+class KnowledgeSearchRequest(BaseModel):
+    keyword: str
 
 @app.get("/")
 def home():
@@ -82,3 +92,32 @@ async def chat(request: ChatRequest):
             status_code=502,
             detail="AI model service unavailable"
         )
+
+@app.post("/knowledge/add")
+def add_knowledge(request: KnowledgeRequest):
+    if not request.title.strip() or not request.content.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Title and content cannot be empty"
+        )
+
+    return knowledge.add_document(
+        request.title,
+        request.content,
+        request.source
+    )
+    @app.post("/knowledge/search")
+def search_knowledge(request: KnowledgeSearchRequest):
+    if not request.keyword.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Search keyword cannot be empty"
+        )
+
+    results = knowledge.search(request.keyword)
+
+    return {
+        "count": len(results),
+        "results": results
+    }
+    
