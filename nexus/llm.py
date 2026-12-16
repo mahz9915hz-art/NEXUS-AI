@@ -4,7 +4,9 @@ import httpx
 
 
 class NexusLLM:
+
     provider = "openai_compatible"
+
     def __init__(self):
         self.api_key = os.getenv("LLM_API_KEY")
         self.base_url = os.getenv("LLM_BASE_URL", "")
@@ -12,10 +14,11 @@ class NexusLLM:
         self.provider_name = os.getenv("LLM_PROVIDER", "")
 
     async def ask(self, question):
-                if not self.provider_name:
+        if not self.provider_name:
             return {
                 "error": "AI provider is not configured"
             }
+
         if not self.api_key or not self.base_url or not self.model:
             return {
                 "error": "AI model configuration is incomplete"
