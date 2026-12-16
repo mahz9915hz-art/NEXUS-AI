@@ -97,9 +97,47 @@ async def web_search(request: SearchRequest):
             detail="Search service unavailable"
         )
 
-
 @app.post("/chat")
 async def chat(request: ChatRequest):
+    if not request.question.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Question cannot be empty"
+        )
+
+    if not sessions.exists(request.session_id):
+        raise HTTPException(
+            status_code=404,
+            detail="Session not found"
+        )
+
+    sessions.add_message(
+        request.session_id,
+        "user",
+        request.question
+    )
+
+    try:
+        result = await llm.ask(request.question)
+
+        if "answer" in result:
+            sessions.add_message(
+                request.session_id,
+                "assistant",
+                result["answer"]
+            )
+
+        return {
+            "session_id": request.session_id,
+            "result": result
+        }
+
+    except Exception:
+        raise HTTPException(
+            status_code=502,
+            detail="AI model service unavailable"
+        )
+
     if not request.question.strip():
         raise HTTPException(
             status_code=400,
