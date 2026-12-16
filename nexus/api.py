@@ -145,21 +145,7 @@ async def chat(request: ChatRequest):
             status_code=502,
             detail="AI model service unavailable"
         )
-
-    if not request.question.strip():
-        raise HTTPException(
-            status_code=400,
-            detail="Question cannot be empty"
-        )
-
-    try:
-        return await llm.ask(request.question)
-    except Exception:
-        raise HTTPException(
-            status_code=502,
-            detail="AI model service unavailable"
-        )
-
+    
 
 @app.post("/knowledge/add")
 def add_knowledge(request: KnowledgeRequest):
