@@ -289,7 +289,10 @@ def add_knowledge(
 
 
 @app.post("/knowledge/search")
-def search_knowledge(request: KnowledgeSearchRequest):
+def search_knowledge(
+    request: KnowledgeSearchRequest,
+    current_user: dict = Depends(get_current_user)
+):
     if not request.keyword.strip():
         raise HTTPException(
             status_code=400,
