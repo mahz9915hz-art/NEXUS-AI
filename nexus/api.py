@@ -7,6 +7,8 @@ from nexus.search import NexusSearch
 from nexus.llm import NexusLLM
 from nexus.knowledge import NexusKnowledge
 from nexus.sessions import NexusSessions
+from nexus.users import NexusUsers
+from nexus.auth import create_access_token
 
 
 app = FastAPI(
@@ -20,7 +22,7 @@ search_engine = NexusSearch()
 knowledge = NexusKnowledge()
 llm = NexusLLM()
 sessions = NexusSessions()
-
+users = NexusUsers()
 
 class LogRequest(BaseModel):
     log_text: str
@@ -44,6 +46,15 @@ class KnowledgeSearchRequest(BaseModel):
 class ChatRequest(BaseModel):
     question: str
     session_id: str
+    
+class RegisterRequest(BaseModel):
+    username: str
+    password: str
+
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
 
 
 @app.get("/")
