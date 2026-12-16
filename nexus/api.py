@@ -57,7 +57,7 @@ def home():
 @app.get("/health")
 def health():
     return {"status": "healthy"}
-    @app.post("/sessions")
+@app.post("/sessions")
 def create_session():
     session_id = sessions.create()
 
