@@ -271,7 +271,10 @@ async def chat(
     
 
 @app.post("/knowledge/add")
-def add_knowledge(request: KnowledgeRequest):
+def add_knowledge(
+    request: KnowledgeRequest,
+    current_user: dict = Depends(get_current_user)
+):
     if not request.title.strip() or not request.content.strip():
         raise HTTPException(
             status_code=400,
