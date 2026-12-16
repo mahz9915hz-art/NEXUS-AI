@@ -1,0 +1,59 @@
+
+import os
+import httpx
+
+
+class NexusLLM:
+
+    def __init__(self):
+        self.api_key = os.getenv("LLM_API_KEY")
+        self.base_url = os.getenv("LLM_BASE_URL", "")
+        self.model = os.getenv("LLM_MODEL", "")
+
+    async def ask(self, question):
+        if not self.api_key or not self.base_url or not self.model:
+            return {
+                "error": "AI model configuration is incomplete"
+            }
+
+        url = self.base_url.rstrip("/") + "/chat/completions"
+
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json"
+        }
+
+        payload = {
+            "model": self.model,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": (
+                        "You are NEXUS AI, an analytical and "
+                        "evidence-focused assistant. "
+                        "Answer in Arabic when appropriate. "
+                        "Distinguish verified facts from uncertainty."
+                    )
+                },
+                {
+                    "role": "user",
+                    "content": question
+                }
+            ],
+            "temperature": 0.4
+        }
+
+        async with httpx.AsyncClient(timeout=60) as client:
+            response = await client.post(
+                url,
+                headers=headers,
+                json=payload
+            )
+
+            response.raise_for_status()
+            data = response.json()
+
+        return {
+            "answer": data["choices"][0]["message"]["content"],
+            "model": self.model
+        }
