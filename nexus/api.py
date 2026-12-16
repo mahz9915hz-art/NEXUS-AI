@@ -1,5 +1,6 @@
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel
 
 from nexus.cyber_defense import CyberDefense
@@ -7,7 +8,7 @@ from nexus.search import NexusSearch
 from nexus.llm import NexusLLM
 from nexus.knowledge import NexusKnowledge
 from nexus.sessions import NexusSessions
-from nexus.users import NexusUsers
+from nexus.auth import create_access_token, verify_access_token
 from nexus.auth import create_access_token
 
 
@@ -23,6 +24,37 @@ knowledge = NexusKnowledge()
 llm = NexusLLM()
 sessions = NexusSessions()
 users = NexusUsers()
+
+security = HTTPBearer(auto_error=False)
+
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    if credentials is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication required"
+        )
+
+    payload = verify_access_token(credentials.credentials)
+
+    if not payload or not payload.get("sub"):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or expired token"
+        )
+
+    user = users.get_user(payload["sub"])
+
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="User not found"
+        )
+
+    return user
+
 
 class LogRequest(BaseModel):
     log_text: str
@@ -129,9 +161,18 @@ def home():
 @app.get("/health")
 def health():
     return {"status": "healthy"}
+
 @app.post("/sessions")
-def create_session():
-    session_id = sessions.create()
+def create_session(
+    current_user: dict = Depends(get_current_user)
+):
+    session_id = sessions.create(current_user["id"])
+
+    return {
+        "session_id": session_id,
+        "status": "created"
+    }
+
 
     return {
         "session_id": session_id,
@@ -168,28 +209,37 @@ async def web_search(request: SearchRequest):
             detail="Search service unavailable"
         )
 
+
 @app.post("/chat")
-async def chat(request: ChatRequest):
+async def chat(
+    request: ChatRequest,
+    current_user: dict = Depends(get_current_user)
+):
     if not request.question.strip():
         raise HTTPException(
             status_code=400,
             detail="Question cannot be empty"
         )
 
-    if not sessions.exists(request.session_id):
+    if not sessions.exists(
+        request.session_id,
+        current_user["id"]
+    ):
         raise HTTPException(
             status_code=404,
             detail="Session not found"
         )
 
-        sessions.add_message(
+    sessions.add_message(
         request.session_id,
+        current_user["id"],
         "user",
         request.question
     )
 
     context = sessions.get_messages(
         request.session_id,
+        current_user["id"],
         limit=11
     )[:-1]
 
@@ -202,6 +252,7 @@ async def chat(request: ChatRequest):
         if "answer" in result:
             sessions.add_message(
                 request.session_id,
+                current_user["id"],
                 "assistant",
                 result["answer"]
             )
@@ -216,6 +267,7 @@ async def chat(request: ChatRequest):
             status_code=502,
             detail="AI model service unavailable"
         )
+
     
 
 @app.post("/knowledge/add")
