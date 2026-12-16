@@ -57,6 +57,66 @@ class LoginRequest(BaseModel):
     password: str
 
 
+@app.post("/auth/register")
+def register(request: RegisterRequest):
+    try:
+        user = users.register(
+            request.username,
+            request.password
+        )
+
+        token = create_access_token(user["id"])
+
+        return {
+            "message": "Account created successfully",
+            "user": user,
+            "access_token": token,
+            "token_type": "bearer"
+        }
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    except RuntimeError:
+        raise HTTPException(
+            status_code=503,
+            detail="Authentication service is not configured"
+        )
+        
+@app.post("/auth/login")
+def login(request: LoginRequest):
+    user = users.authenticate(
+        request.username,
+        request.password
+    )
+
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid username or password"
+        )
+
+    try:
+        token = create_access_token(user["id"])
+
+        return {
+            "message": "Login successful",
+            "user": user,
+            "access_token": token,
+            "token_type": "bearer"
+        }
+
+    except RuntimeError:
+        raise HTTPException(
+            status_code=503,
+            detail="Authentication service is not configured"
+        )
+
+
+
 @app.get("/")
 def home():
     return {
