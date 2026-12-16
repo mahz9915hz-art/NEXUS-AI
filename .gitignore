@@ -225,3 +225,8 @@ __marimo__/
 .env
 .env.*
 !.env.example
+# NEXUS AI - حماية بيانات المستخدمين
+users.json
+knowledge.json
+nexus_memory.json
+*.db
