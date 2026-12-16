@@ -9,7 +9,7 @@ from nexus.llm import NexusLLM
 from nexus.knowledge import NexusKnowledge
 from nexus.sessions import NexusSessions
 from nexus.auth import create_access_token, verify_access_token
-from nexus.auth import create_access_token
+from nexus.users import NexusUsers
 
 
 app = FastAPI(
