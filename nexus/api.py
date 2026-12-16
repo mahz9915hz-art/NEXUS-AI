@@ -109,7 +109,7 @@ def add_knowledge(request: KnowledgeRequest):
         request.content,
         request.source
     )
-    @app.post("/knowledge/search")
+@app.post("/knowledge/search")
 def search_knowledge(request: KnowledgeSearchRequest):
     if not request.keyword.strip():
         raise HTTPException(
